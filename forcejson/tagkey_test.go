@@ -5,6 +5,7 @@
 package forcejson
 
 import (
+	"reflect"
 	"testing"
 )
 
@@ -52,9 +53,10 @@ type misnamedTag struct {
 	X string `jsom:"Misnamed"`
 }
 
-type badFormatTag struct {
-	Y string `:"BadFormat"`
-}
+// badFormatTag is built at run time because go vet rejects the intentionally malformed tag in source.
+var badFormatTag = reflect.StructOf([]reflect.StructField{
+	{Name: "Y", Type: reflect.TypeFor[string](), Tag: `:"BadFormat"`},
+})
 
 type badCodeTag struct {
 	Z string `force:" !\"#&'()*+,."`
@@ -82,7 +84,7 @@ var structTagObjectKeyTests = []struct {
 	{miscPlaneTag{"いろはにほへと"}, "いろはにほへと", "色は匂へど"},
 	{emptyTag{"Pour Moi"}, "Pour Moi", "W"},
 	{misnamedTag{"Animal Kingdom"}, "Animal Kingdom", "X"},
-	{badFormatTag{"Orfevre"}, "Orfevre", "Y"},
+	{reflect.ValueOf(struct{ Y string }{"Orfevre"}).Convert(badFormatTag).Interface(), "Orfevre", "Y"},
 	{badCodeTag{"Reliable Man"}, "Reliable Man", "Z"},
 	{percentSlashTag{"brut"}, "brut", "text/html%"},
 	{punctuationTag{"Union Rags"}, "Union Rags", "!#$%&()*+-./:<=>?@[]^_{|}~"},

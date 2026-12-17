@@ -206,7 +206,9 @@ var benchScan scanner
 func BenchmarkSkipValue(b *testing.B) {
 	initBig()
 	for b.Loop() {
-		nextValue(jsonBig, &benchScan)
+		if _, _, err := nextValue(jsonBig, &benchScan); err != nil {
+			b.Fatal(err)
+		}
 	}
 	b.SetBytes(int64(len(jsonBig)))
 }

@@ -49,7 +49,7 @@ var ifaceNumAsNumber = map[string]any{
 }
 
 type tx struct {
-	x int
+	x int //nolint:unused // unexported on purpose: Unmarshal must ignore it
 }
 
 // A type that can unmarshal itself.
@@ -787,7 +787,7 @@ type All struct {
 	Interface  any
 	PInterface *any
 
-	unexported int
+	unexported int //nolint:unused // unexported on purpose: must be ignored
 }
 
 type Small struct {
@@ -1233,8 +1233,8 @@ func TestUnmarshalSyntax(t *testing.T) {
 // Issue 4660
 type unexportedFields struct {
 	Name string
-	m    map[string]any `force:"-"`
-	m2   map[string]any `force:"abcd"`
+	m    map[string]any `force:"-"`    //nolint:unused // unexported on purpose: must be ignored
+	m2   map[string]any `force:"abcd"` //nolint:unused // unexported on purpose: must be ignored
 }
 
 func TestUnmarshalUnexported(t *testing.T) {
