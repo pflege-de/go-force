@@ -1,6 +1,7 @@
 package force
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 
@@ -234,7 +235,7 @@ func (forceApi *ForceApi) RefreshToken() error {
 	// But that is a low price to pay, given that a user of this library who knows that
 	// they provide such a token source has no reason to even call this method anyway.
 	if err := forceApi.getApiResources(); err != nil {
-		return fmt.Errorf("failed to ensure token validity")
+		return errors.New("failed to ensure token validity")
 	}
 
 	return nil

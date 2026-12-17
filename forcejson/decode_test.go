@@ -490,19 +490,15 @@ func TestMarshalEmbeds(t *testing.T) {
 			Level1d: 11,
 			Level1e: 12,
 		},
-		Loop: Loop{
-			Loop1: 13,
-			Loop2: 14,
-		},
+		Loop1: 13,
+		Loop2: 14,
 		Embed0p: Embed0p{
 			Point: image.Point{X: 15, Y: 16},
 		},
 		Embed0q: Embed0q{
 			Point: Point{Z: 17},
 		},
-		embed: embed{
-			Q: 18,
-		},
+		Q: 18,
 	}
 	b, err := Marshal(top)
 	if err != nil {

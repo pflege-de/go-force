@@ -1,7 +1,6 @@
 package force
 
 import (
-	"bytes"
 	"fmt"
 	"net/url"
 	"strings"
@@ -51,7 +50,7 @@ func (forceApi *ForceApi) DescribeSObject(in SObject) (resp *SObjectDescription,
 		// Used for SELECT * Queries.
 		length := len(resp.Fields)
 		if length > 0 {
-			var allFields bytes.Buffer
+			var allFields strings.Builder
 			for index, field := range resp.Fields {
 				// Field type location cannot be directly retrieved from SQL Query.
 				if field.Type != "location" {
@@ -79,7 +78,7 @@ func (forceApi *ForceApi) GetSObject(id string, fields []string, out SObject) (e
 		params.Add("fields", strings.Join(fields, ","))
 	}
 
-	err = forceApi.Get(uri, params, out.(interface{}))
+	err = forceApi.Get(uri, params, out)
 
 	return
 }
@@ -88,7 +87,7 @@ func (forceApi *ForceApi) InsertSObject(in SObject) (resp *SObjectResponse, err 
 	uri := forceApi.apiSObjects[in.ApiName()].URLs[sObjectKey]
 
 	resp = &SObjectResponse{}
-	err = forceApi.Post(uri, nil, in.(interface{}), resp)
+	err = forceApi.Post(uri, nil, in, resp)
 
 	return
 }
@@ -96,7 +95,7 @@ func (forceApi *ForceApi) InsertSObject(in SObject) (resp *SObjectResponse, err 
 func (forceApi *ForceApi) UpdateSObject(id string, in SObject) (err error) {
 	uri := strings.Replace(forceApi.apiSObjects[in.ApiName()].URLs[rowTemplateKey], idKey, id, 1)
 
-	err = forceApi.Patch(uri, nil, in.(interface{}), nil)
+	err = forceApi.Patch(uri, nil, in, nil)
 
 	return
 }
@@ -118,7 +117,7 @@ func (forceApi *ForceApi) GetSObjectByExternalId(id string, fields []string, out
 		params.Add("fields", strings.Join(fields, ","))
 	}
 
-	err = forceApi.Get(uri, params, out.(interface{}))
+	err = forceApi.Get(uri, params, out)
 
 	return
 }
@@ -128,7 +127,7 @@ func (forceApi *ForceApi) UpsertSObjectByExternalId(id string, in SObject) (resp
 		in.ExternalIdApiName(), id)
 
 	resp = &SObjectResponse{}
-	err = forceApi.Patch(uri, nil, in.(interface{}), resp)
+	err = forceApi.Patch(uri, nil, in, resp)
 
 	return
 }

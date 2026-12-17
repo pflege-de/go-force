@@ -19,31 +19,31 @@ const (
 
 // Get issues a GET to the specified path with the given params and put the
 // unmarshalled (json) result in the third parameter
-func (forceApi *ForceApi) Get(path string, params url.Values, out interface{}) error {
-	return forceApi.request("GET", path, params, nil, out)
+func (forceApi *ForceApi) Get(path string, params url.Values, out any) error {
+	return forceApi.request(http.MethodGet, path, params, nil, out)
 }
 
 // Post issues a POST to the specified path with the given params and payload
 // and put the unmarshalled (json) result in the third parameter
-func (forceApi *ForceApi) Post(path string, params url.Values, payload, out interface{}) error {
-	return forceApi.request("POST", path, params, payload, out)
+func (forceApi *ForceApi) Post(path string, params url.Values, payload, out any) error {
+	return forceApi.request(http.MethodPost, path, params, payload, out)
 }
 
 // Put issues a PUT to the specified path with the given params and payload
 // and put the unmarshalled (json) result in the third parameter
-func (forceApi *ForceApi) Put(path string, params url.Values, payload, out interface{}) error {
-	return forceApi.request("PUT", path, params, payload, out)
+func (forceApi *ForceApi) Put(path string, params url.Values, payload, out any) error {
+	return forceApi.request(http.MethodPut, path, params, payload, out)
 }
 
 // Patch issues a PATCH to the specified path with the given params and payload
 // and put the unmarshalled (json) result in the third parameter
-func (forceApi *ForceApi) Patch(path string, params url.Values, payload, out interface{}) error {
-	return forceApi.request("PATCH", path, params, payload, out)
+func (forceApi *ForceApi) Patch(path string, params url.Values, payload, out any) error {
+	return forceApi.request(http.MethodPatch, path, params, payload, out)
 }
 
 // Delete issues a DELETE to the specified path with the given payload
 func (forceApi *ForceApi) Delete(path string, params url.Values) error {
-	return forceApi.request("DELETE", path, params, nil, nil)
+	return forceApi.request(http.MethodDelete, path, params, nil, nil)
 }
 
 func (forceApi *ForceApi) NewRequest(method, path string, params url.Values) (*http.Request, error) {
@@ -78,7 +78,7 @@ func (forceApi *ForceApi) NewRequest(method, path string, params url.Values) (*h
 	return req, nil
 }
 
-func (forceApi *ForceApi) request(method, path string, params url.Values, payload, out interface{}) error {
+func (forceApi *ForceApi) request(method, path string, params url.Values, payload, out any) error {
 	req, err := forceApi.NewRequest(method, path, params)
 	if err != nil {
 		return err
