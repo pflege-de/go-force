@@ -6,6 +6,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -69,7 +70,7 @@ func collectingProgressReporter(t *testing.T) (func(string), func() []string) {
 		}, func() []string {
 			mu.Lock()
 			defer mu.Unlock()
-			return append([]string(nil), messages...)
+			return slices.Clone(messages)
 		}
 }
 

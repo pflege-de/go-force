@@ -1,7 +1,7 @@
 package force
 
 import (
-	"math/rand"
+	"math/rand/v2"
 	"testing"
 
 	"github.com/pflege-de/go-force/v2/sobjects"
@@ -114,6 +114,7 @@ func TestInsertDeleteSObject(t *testing.T) {
 }
 
 func insertSObject(forceApi ForceApiInterface, t *testing.T) string {
+	t.Helper()
 	// Need some random text for name field.
 	someText := randomString(10)
 
@@ -134,6 +135,7 @@ func insertSObject(forceApi ForceApiInterface, t *testing.T) string {
 }
 
 func deleteSObject(fapi ForceApiInterface, t *testing.T, id string) {
+	t.Helper()
 	// Test Standard Object
 	acc := &sobjects.Account{}
 
@@ -151,12 +153,12 @@ func deleteSObject(fapi ForceApiInterface, t *testing.T, id string) {
 
 func randomString(l int) string {
 	bytes := make([]byte, l)
-	for i := 0; i < l; i++ {
+	for i := range l {
 		bytes[i] = byte(randInt(65, 90))
 	}
 	return string(bytes)
 }
 
 func randInt(min int, max int) int {
-	return min + rand.Intn(max-min)
+	return min + rand.IntN(max-min)
 }
