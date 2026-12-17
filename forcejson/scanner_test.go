@@ -104,7 +104,8 @@ func TestIndent(t *testing.T) {
 // Tests of a large random structure.
 
 func TestCompactBig(t *testing.T) {
-	initBig()
+	t.Parallel()
+	jsonBig := initBig()
 	var buf bytes.Buffer
 	if err := Compact(&buf, jsonBig); err != nil {
 		t.Fatalf("Compact: %v", err)
@@ -118,7 +119,8 @@ func TestCompactBig(t *testing.T) {
 }
 
 func TestIndentBig(t *testing.T) {
-	initBig()
+	t.Parallel()
+	jsonBig := initBig()
 	var buf bytes.Buffer
 	if err := Indent(&buf, jsonBig, "", "\t"); err != nil {
 		t.Fatalf("Indent1: %v", err)
@@ -176,7 +178,8 @@ func TestIndentErrors(t *testing.T) {
 }
 
 func TestNextValueBig(t *testing.T) {
-	initBig()
+	t.Parallel()
+	jsonBig := initBig()
 	var scan scanner
 	item, rest, err := nextValue(jsonBig, &scan)
 	if err != nil {
@@ -204,7 +207,7 @@ func TestNextValueBig(t *testing.T) {
 var benchScan scanner
 
 func BenchmarkSkipValue(b *testing.B) {
-	initBig()
+	jsonBig := initBig()
 	for b.Loop() {
 		if _, _, err := nextValue(jsonBig, &benchScan); err != nil {
 			b.Fatal(err)
@@ -233,25 +236,22 @@ func trim(b []byte) []byte {
 
 // Generate a random JSON object.
 
-var jsonBig []byte
-
 const (
 	big   = 10000
 	small = 100
 )
 
-func initBig() {
+// initBig returns a new random JSON document, so that parallel tests share no data.
+func initBig() []byte {
 	n := big
 	if testing.Short() {
 		n = small
 	}
-	if len(jsonBig) != n {
-		b, err := Marshal(genValue(n))
-		if err != nil {
-			panic(err)
-		}
-		jsonBig = b
+	b, err := Marshal(genValue(n))
+	if err != nil {
+		panic(err)
 	}
+	return b
 }
 
 func genValue(n int) any {
@@ -289,6 +289,9 @@ func genString(stddev float64) string {
 
 func genArray(n int) []any {
 	f := min(int(math.Abs(rand.NormFloat64())*math.Min(10, float64(n/2))), n)
+	if n > 0 && f == 0 {
+		f = 1
+	}
 	x := make([]any, f)
 	for i := range x {
 		x[i] = genValue(((i+1)*n)/f - (i*n)/f)
