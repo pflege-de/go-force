@@ -18,6 +18,8 @@ This repo is based on <https://github.com/nimajalali/go-force> which seems to be
 go get github.com/pflege-de/go-force/v2
 ```
 
+Requires Go 1.27.5 or later.
+
 ## Example
 
 ```go

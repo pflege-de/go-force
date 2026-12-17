@@ -5,6 +5,7 @@ package force
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -77,7 +78,7 @@ func NewClient(cfg ...APIConfig) (ForceApiInterface, error) {
 	}
 
 	if f.accessTokenSource == nil {
-		return nil, fmt.Errorf("missing access token source")
+		return nil, errors.New("missing access token source")
 	}
 
 	if _, err := f.accessTokenSource.Token(); err != nil {
@@ -148,7 +149,7 @@ func createTest() ForceApiInterface {
 }
 
 type ApiLogger interface {
-	Printf(format string, v ...interface{})
+	Printf(format string, v ...any)
 }
 
 // TraceOn turns on logging for this ForceApi. After this is called, all
@@ -176,7 +177,7 @@ func (forceApi *ForceApi) TraceOff() {
 	forceApi.logPrefix = ""
 }
 
-func (forceApi *ForceApi) trace(name string, value interface{}, format string) {
+func (forceApi *ForceApi) trace(name string, value any, format string) {
 	if forceApi.logger != nil {
 		logMsg := "%s%s " + format + "\n"
 		forceApi.logger.Printf(logMsg, forceApi.logPrefix, name, value)

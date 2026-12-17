@@ -1,7 +1,7 @@
 package sobjects
 
 import (
-	"fmt"
+	"errors"
 	"time"
 
 	"github.com/pflege-de/go-force/v2/forcejson"
@@ -21,8 +21,7 @@ func AsTime(t time.Time) *Time {
 	if t.IsZero() || t.Before(sfdcMinDate) {
 		return nil
 	}
-	ret := Time(t.UTC().Truncate(time.Second)) // SFDC doesn't store ms
-	return &ret
+	return new(Time(t.UTC().Truncate(time.Second))) // SFDC doesn't store ms
 }
 
 func ParseTime(str string) (*Time, error) {
@@ -72,7 +71,7 @@ func (t Time) String() string {
 // The time is expected to be a quoted string in Salesforce time format.
 func (t *Time) UnmarshalJSON(data []byte) error {
 	if len(data) < 2 || data[0] != '"' || data[len(data)-1] != '"' {
-		return fmt.Errorf("invalid JSON string")
+		return errors.New("invalid JSON string")
 	}
 
 	str := string(data[1 : len(data)-1])

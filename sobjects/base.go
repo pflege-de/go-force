@@ -1,23 +1,21 @@
 package sobjects
 
 import (
+	"cmp"
+	"maps"
 	"reflect"
 	"strings"
 )
 
-var baseFieldNameMap map[string]string
-
-func init() {
-	baseFieldNameMap = map[string]string{
-		"Id":               "Id",
-		"IsDeleted":        "IsDeleted",
-		"Name":             "Name",
-		"CreatedDate":      "CreatedDate",
-		"CreatedById":      "CreatedById",
-		"LastModifiedDate": "LastModifiedDate",
-		"LastModifiedById": "LastModifiedById",
-		"SystemModstamp":   "SystemModstamp",
-	}
+var baseFieldNameMap = map[string]string{
+	"Id":               "Id",
+	"IsDeleted":        "IsDeleted",
+	"Name":             "Name",
+	"CreatedDate":      "CreatedDate",
+	"CreatedById":      "CreatedById",
+	"LastModifiedDate": "LastModifiedDate",
+	"LastModifiedById": "LastModifiedById",
+	"SystemModstamp":   "SystemModstamp",
 }
 
 // Base struct that contains fields that all objects, standard and custom, include.
@@ -45,10 +43,11 @@ func (b BaseSObject) ExternalIdApiName() string {
 }
 
 // Fields that are returned in every query response. Use this to build custom structs.
-// type MyCustomQueryResponse struct {
-// 	BaseQuery
-// 	Records []sobjects.Account `json:"records" force:"records"`
-// }
+//
+//	type MyCustomQueryResponse struct {
+//		BaseQuery
+//		Records []sobjects.Account `json:"records" force:"records"`
+//	}
 type BaseQuery struct {
 	Done           bool    `json:"Done" force:"done"`
 	TotalSize      float64 `json:"TotalSize" force:"totalSize"`
@@ -57,62 +56,41 @@ type BaseQuery struct {
 
 // ConvertFieldNames takes in any interface that inplements SObject and a comma separated list of json field names.
 // It converts the json field names to the force struct tag stated equivalent.
-func ConvertFieldNames(obj interface{}, jsonFields string) string {
-	if jsonFields != "" {
-		fields := strings.Split(jsonFields, ",")
+func ConvertFieldNames(obj any, jsonFields string) string {
+	if jsonFields == "" {
+		return ""
+	}
 
-		length := len(fields)
-		if length > 0 {
-			mapping := fieldNameMapping(obj)
+	mapping := fieldNameMapping(obj)
 
-			var forceFields []string
-			for _, field := range fields {
-				if forceField, ok := mapping[field]; ok {
-					forceFields = append(forceFields, forceField)
-				}
-			}
-
-			return strings.Join(forceFields, ",")
+	var forceFields []string
+	for field := range strings.SplitSeq(jsonFields, ",") {
+		if forceField, ok := mapping[field]; ok {
+			forceFields = append(forceFields, forceField)
 		}
 	}
 
-	return ""
+	return strings.Join(forceFields, ",")
 }
 
 // Helper function used in ConvertFieldNames
-func fieldNameMapping(obj interface{}) map[string]string {
+func fieldNameMapping(obj any) map[string]string {
 	st := reflect.TypeOf(obj)
-	fl := st.NumField()
 
-	jsonToForce := make(map[string]string, fl)
+	jsonToForce := make(map[string]string, st.NumField())
 
-	for i := 0; i < fl; i++ {
-		sf := st.Field(i)
-		jName := strings.SplitN(sf.Tag.Get("json"), ",", 2)[0]
-		fName := strings.SplitN(sf.Tag.Get("force"), ",", 2)[0]
+	for sf := range st.Fields() {
+		jName, _, _ := strings.Cut(sf.Tag.Get("json"), ",")
+		fName, _, _ := strings.Cut(sf.Tag.Get("force"), ",")
 
-		if jName == "-" {
+		if jName == "-" || fName == "-" {
 			continue
 		}
 
-		if fName == "-" {
-			continue
-		}
-
-		if jName == "" {
-			jName = sf.Name
-		}
-
-		if fName == "" {
-			fName = sf.Name
-		}
-
-		jsonToForce[jName] = fName
+		jsonToForce[cmp.Or(jName, sf.Name)] = cmp.Or(fName, sf.Name)
 	}
 
-	for k, v := range baseFieldNameMap {
-		jsonToForce[k] = v
-	}
+	maps.Copy(jsonToForce, baseFieldNameMap)
 
 	return jsonToForce
 }

@@ -94,7 +94,7 @@ func (job *Job) Run(payload any) error {
 		urlFormat = "%s/%s"
 	}
 
-	req, err := http.NewRequest("PUT", fmt.Sprintf(urlFormat, instanceUrl, contentUrl), body)
+	req, err := http.NewRequest(http.MethodPut, fmt.Sprintf(urlFormat, instanceUrl, contentUrl), body)
 	if err != nil {
 		return fmt.Errorf("could not create new HTTP Request. %w", err)
 	}

@@ -2,6 +2,7 @@ package force
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -19,6 +20,9 @@ type ApiError struct {
 	ErrorName        string   `json:"error,omitempty" force:"error,omitempty"`
 	ErrorDescription string   `json:"error_description,omitempty" force:"error_description,omitempty"`
 }
+
+// Callers get single errors as elements of [ApiErrors], so *ApiError is the error form, not ApiError.
+var _ error = (*ApiError)(nil)
 
 func (e ApiErrors) Error() string {
 	return e.String()
@@ -38,13 +42,7 @@ func (e ApiErrors) Validate() bool {
 }
 
 func (e ApiErrors) Expired() bool {
-	for _, err := range e {
-		if err.ErrorCode == invalidSessionErrorCode {
-			return true
-		}
-	}
-
-	return false
+	return slices.ContainsFunc(e, func(err *ApiError) bool { return err.ErrorCode == invalidSessionErrorCode })
 }
 
 func (e ApiError) Error() string {
@@ -56,11 +54,7 @@ func (e ApiError) String() string {
 }
 
 func (e ApiError) Validate() bool {
-	if len(e.Fields) != 0 || len(e.Message) != 0 || len(e.ErrorCode) != 0 || len(e.ErrorName) != 0 || len(e.ErrorDescription) != 0 {
-		return true
-	}
-
-	return false
+	return len(e.Fields) != 0 || len(e.Message) != 0 || len(e.ErrorCode) != 0 || len(e.ErrorName) != 0 || len(e.ErrorDescription) != 0
 }
 
 type FailedResultsError struct {

@@ -8,7 +8,6 @@ import (
 	"bytes"
 	"math"
 	"math/rand/v2"
-	"reflect"
 	"testing"
 )
 
@@ -170,11 +169,8 @@ func TestIndentErrors(t *testing.T) {
 	for i, tt := range indentErrorTests {
 		slice := make([]uint8, 0)
 		buf := bytes.NewBuffer(slice)
-		if err := Indent(buf, []uint8(tt.in), "", ""); err != nil {
-			if !reflect.DeepEqual(err, tt.err) {
-				t.Errorf("#%d: Indent: %#v", i, err)
-				continue
-			}
+		if err := Indent(buf, []uint8(tt.in), "", ""); !sameError(err, tt.err) {
+			t.Errorf("#%d: Indent: %#v, want %#v", i, err, tt.err)
 		}
 	}
 }

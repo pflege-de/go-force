@@ -490,19 +490,15 @@ func TestMarshalEmbeds(t *testing.T) {
 			Level1d: 11,
 			Level1e: 12,
 		},
-		Loop: Loop{
-			Loop1: 13,
-			Loop2: 14,
-		},
+		Loop1: 13,
+		Loop2: 14,
 		Embed0p: Embed0p{
 			Point: image.Point{X: 15, Y: 16},
 		},
 		Embed0q: Embed0q{
 			Point: Point{Z: 17},
 		},
-		embed: embed{
-			Q: 18,
-		},
+		Q: 18,
 	}
 	b, err := Marshal(top)
 	if err != nil {
@@ -514,15 +510,27 @@ func TestMarshalEmbeds(t *testing.T) {
 	}
 }
 
+// sameError reports whether got matches want in type and fields, including SyntaxError.Offset.
+func sameError(got, want error) bool {
+	if g, ok := errors.AsType[*SyntaxError](got); ok {
+		w, ok := errors.AsType[*SyntaxError](want)
+		return ok && *g == *w
+	}
+	if g, ok := errors.AsType[*UnmarshalTypeError](got); ok {
+		w, ok := errors.AsType[*UnmarshalTypeError](want)
+		return ok && *g == *w
+	}
+	return errors.Is(got, want) // also covers nil
+}
+
 func TestUnmarshal(t *testing.T) {
 	for i, tt := range unmarshalTests {
 		var scan scanner
 		in := []byte(tt.in)
-		if err := checkValid(in, &scan); err != nil {
-			if !reflect.DeepEqual(err, tt.err) {
-				t.Errorf("#%d: checkValid: %#v", i, err)
-				continue
-			}
+		// Without a ptr, this is the only check, so a missing error must fail too.
+		if err := checkValid(in, &scan); (err != nil || tt.ptr == nil) && !sameError(err, tt.err) {
+			t.Errorf("#%d: checkValid: %#v, want %#v", i, err, tt.err)
+			continue
 		}
 		if tt.ptr == nil {
 			continue
@@ -533,7 +541,7 @@ func TestUnmarshal(t *testing.T) {
 		if tt.useNumber {
 			dec.UseNumber()
 		}
-		if err := dec.Decode(v.Interface()); !reflect.DeepEqual(err, tt.err) {
+		if err := dec.Decode(v.Interface()); !sameError(err, tt.err) {
 			t.Errorf("#%d: %v want %v", i, err, tt.err)
 			continue
 		}

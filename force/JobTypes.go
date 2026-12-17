@@ -35,14 +35,14 @@ type JobInfo struct {
 type ForceApiInterface interface {
 	Get(path string, params url.Values, out any) error
 	Post(path string, params url.Values, payload, out any) error
-	Put(path string, params url.Values, payload, out interface{}) error
+	Put(path string, params url.Values, payload, out any) error
 	Patch(path string, params url.Values, payload, out any) error
 	Delete(path string, params url.Values) error
 	NewRequest(method, path string, params url.Values) (*http.Request, error)
 
 	Query(query string, out any) error
-	QueryAll(query string, out interface{}) (err error)
-	QueryNext(uri string, out interface{}) (err error)
+	QueryAll(query string, out any) (err error)
+	QueryNext(uri string, out any) (err error)
 
 	InsertSObject(in SObject) (resp *SObjectResponse, err error)
 	DeleteSObject(id string, in SObject) (err error)
@@ -67,7 +67,7 @@ type ForceApiInterface interface {
 type ForceApiResponse interface {
 	GetDone() bool
 	GetNextRecordsUri() string
-	GetRecords() interface{}
+	GetRecords() any
 }
 
 // ForceApiEvent is an interface that any object from SF satisfies. We can use it to query objects other than "EventStream2__c". Kinda legacy
