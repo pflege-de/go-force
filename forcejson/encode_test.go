@@ -6,6 +6,7 @@ package forcejson
 
 import (
 	"bytes"
+	"errors"
 	"math"
 	"reflect"
 	"testing"
@@ -23,8 +24,8 @@ type Optionals struct {
 	Slr []string `force:"slr,random"`
 	Slo []string `force:"slo,omitempty"`
 
-	Mr map[string]interface{} `force:"mr"`
-	Mo map[string]interface{} `force:",omitempty"`
+	Mr map[string]any `force:"mr"`
+	Mo map[string]any `force:",omitempty"`
 }
 
 var optionalsExpected = `{
@@ -37,8 +38,8 @@ var optionalsExpected = `{
 func TestOmitEmpty(t *testing.T) {
 	var o Optionals
 	o.Sw = "something"
-	o.Mr = map[string]interface{}{}
-	o.Mo = map[string]interface{}{}
+	o.Mr = map[string]any{}
+	o.Mo = map[string]any{}
 
 	got, err := MarshalIndent(&o, "", " ")
 	if err != nil {
@@ -110,7 +111,7 @@ func TestEncodeRenamedByteSlice(t *testing.T) {
 	}
 }
 
-var unsupportedValues = []interface{}{
+var unsupportedValues = []any{
 	math.NaN(),
 	math.Inf(-1),
 	math.Inf(1),
@@ -119,7 +120,7 @@ var unsupportedValues = []interface{}{
 func TestUnsupportedValues(t *testing.T) {
 	for _, v := range unsupportedValues {
 		if _, err := Marshal(v); err != nil {
-			if _, ok := err.(*UnsupportedValueError); !ok {
+			if _, ok := errors.AsType[*UnsupportedValueError](err); !ok {
 				t.Errorf("for %v, got %T want UnsupportedValueError", v, err)
 			}
 		} else {

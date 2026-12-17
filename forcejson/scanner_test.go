@@ -7,7 +7,7 @@ package forcejson
 import (
 	"bytes"
 	"math"
-	"math/rand"
+	"math/rand/v2"
 	"reflect"
 	"testing"
 )
@@ -209,19 +209,17 @@ var benchScan scanner
 
 func BenchmarkSkipValue(b *testing.B) {
 	initBig()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		nextValue(jsonBig, &benchScan)
 	}
 	b.SetBytes(int64(len(jsonBig)))
 }
 
 func diff(t *testing.T, a, b []byte) {
+	t.Helper()
 	for i := 0; ; i++ {
 		if i >= len(a) || i >= len(b) || a[i] != b[i] {
-			j := i - 10
-			if j < 0 {
-				j = 0
-			}
+			j := max(i-10, 0)
 			t.Errorf("diverge at %d: «%s» vs «%s»", i, trim(a[j:]), trim(b[j:]))
 			return
 		}
@@ -258,18 +256,18 @@ func initBig() {
 	}
 }
 
-func genValue(n int) interface{} {
+func genValue(n int) any {
 	if n > 1 {
-		switch rand.Intn(2) {
+		switch rand.IntN(2) {
 		case 0:
 			return genArray(n)
 		case 1:
 			return genMap(n)
 		}
 	}
-	switch rand.Intn(3) {
+	switch rand.IntN(3) {
 	case 0:
-		return rand.Intn(2) == 0
+		return rand.IntN(2) == 0
 	case 1:
 		return rand.NormFloat64()
 	case 2:
@@ -291,28 +289,22 @@ func genString(stddev float64) string {
 	return string(c)
 }
 
-func genArray(n int) []interface{} {
-	f := int(math.Abs(rand.NormFloat64()) * math.Min(10, float64(n/2)))
-	if f > n {
-		f = n
-	}
-	x := make([]interface{}, f)
+func genArray(n int) []any {
+	f := min(int(math.Abs(rand.NormFloat64())*math.Min(10, float64(n/2))), n)
+	x := make([]any, f)
 	for i := range x {
 		x[i] = genValue(((i+1)*n)/f - (i*n)/f)
 	}
 	return x
 }
 
-func genMap(n int) map[string]interface{} {
-	f := int(math.Abs(rand.NormFloat64()) * math.Min(10, float64(n/2)))
-	if f > n {
-		f = n
-	}
+func genMap(n int) map[string]any {
+	f := min(int(math.Abs(rand.NormFloat64())*math.Min(10, float64(n/2))), n)
 	if n > 0 && f == 0 {
 		f = 1
 	}
-	x := make(map[string]interface{})
-	for i := 0; i < f; i++ {
+	x := make(map[string]any)
+	for i := range f {
 		x[genString(10)] = genValue(((i+1)*n)/f - (i*n)/f)
 	}
 	return x

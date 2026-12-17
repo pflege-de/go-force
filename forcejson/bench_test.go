@@ -13,7 +13,7 @@ package forcejson
 import (
 	"bytes"
 	"compress/gzip"
-	"io/ioutil"
+	"io"
 	"os"
 	"testing"
 )
@@ -46,7 +46,7 @@ func codeInit() {
 	if err != nil {
 		panic(err)
 	}
-	data, err := ioutil.ReadAll(gz)
+	data, err := io.ReadAll(gz)
 	if err != nil {
 		panic(err)
 	}
@@ -63,7 +63,7 @@ func codeInit() {
 
 	if !bytes.Equal(data, codeJSON) {
 		println("different lengths", len(data), len(codeJSON))
-		for i := 0; i < len(data) && i < len(codeJSON); i++ {
+		for i := range min(len(data), len(codeJSON)) {
 			if data[i] != codeJSON[i] {
 				println("re-marshal: changed at byte", i)
 				println("orig: ", string(codeJSON[i-10:i+10]))
@@ -77,12 +77,10 @@ func codeInit() {
 
 func BenchmarkCodeEncoder(b *testing.B) {
 	if codeJSON == nil {
-		b.StopTimer()
 		codeInit()
-		b.StartTimer()
 	}
-	enc := NewEncoder(ioutil.Discard)
-	for i := 0; i < b.N; i++ {
+	enc := NewEncoder(io.Discard)
+	for b.Loop() {
 		if err := enc.Encode(&codeStruct); err != nil {
 			b.Fatal("Encode:", err)
 		}
@@ -92,11 +90,9 @@ func BenchmarkCodeEncoder(b *testing.B) {
 
 func BenchmarkCodeMarshal(b *testing.B) {
 	if codeJSON == nil {
-		b.StopTimer()
 		codeInit()
-		b.StartTimer()
 	}
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, err := Marshal(&codeStruct); err != nil {
 			b.Fatal("Marshal:", err)
 		}
@@ -106,14 +102,12 @@ func BenchmarkCodeMarshal(b *testing.B) {
 
 func BenchmarkCodeDecoder(b *testing.B) {
 	if codeJSON == nil {
-		b.StopTimer()
 		codeInit()
-		b.StartTimer()
 	}
 	var buf bytes.Buffer
 	dec := NewDecoder(&buf)
 	var r codeResponse
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		buf.Write(codeJSON)
 		// hide EOF
 		buf.WriteByte('\n')
@@ -128,11 +122,9 @@ func BenchmarkCodeDecoder(b *testing.B) {
 
 func BenchmarkCodeUnmarshal(b *testing.B) {
 	if codeJSON == nil {
-		b.StopTimer()
 		codeInit()
-		b.StartTimer()
 	}
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		var r codeResponse
 		if err := Unmarshal(codeJSON, &r); err != nil {
 			b.Fatal("Unmmarshal:", err)
@@ -143,12 +135,10 @@ func BenchmarkCodeUnmarshal(b *testing.B) {
 
 func BenchmarkCodeUnmarshalReuse(b *testing.B) {
 	if codeJSON == nil {
-		b.StopTimer()
 		codeInit()
-		b.StartTimer()
 	}
 	var r codeResponse
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if err := Unmarshal(codeJSON, &r); err != nil {
 			b.Fatal("Unmmarshal:", err)
 		}
@@ -159,7 +149,7 @@ func BenchmarkUnmarshalString(b *testing.B) {
 	data := []byte(`"hello, world"`)
 	var s string
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if err := Unmarshal(data, &s); err != nil {
 			b.Fatal("Unmarshal:", err)
 		}
@@ -170,7 +160,7 @@ func BenchmarkUnmarshalFloat64(b *testing.B) {
 	var f float64
 	data := []byte(`3.14`)
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if err := Unmarshal(data, &f); err != nil {
 			b.Fatal("Unmarshal:", err)
 		}
@@ -181,7 +171,7 @@ func BenchmarkUnmarshalInt64(b *testing.B) {
 	var x int64
 	data := []byte(`3`)
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if err := Unmarshal(data, &x); err != nil {
 			b.Fatal("Unmarshal:", err)
 		}

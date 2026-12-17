@@ -62,6 +62,7 @@ func objMapper(objects any) [][]string {
 }
 
 func insertSAccount(forceApi ForceApiInterface, t *testing.T) *sobjects.Account {
+	t.Helper()
 	// Need some random text for name field.
 	someText := randomString(10)
 
