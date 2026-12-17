@@ -48,13 +48,12 @@ func (forceApi *ForceApi) DescribeSObject(in SObject) (resp *SObjectDescription,
 
 		// Create Comma Separated String of All Field Names.
 		// Used for SELECT * Queries.
-		length := len(resp.Fields)
-		if length > 0 {
+		if len(resp.Fields) > 0 {
 			var allFields strings.Builder
-			for index, field := range resp.Fields {
+			for _, field := range resp.Fields {
 				// Field type location cannot be directly retrieved from SQL Query.
 				if field.Type != "location" {
-					if index > 0 && index < length {
+					if allFields.Len() > 0 {
 						allFields.WriteString(", ")
 					}
 					allFields.WriteString(field.Name)

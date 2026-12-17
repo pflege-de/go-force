@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"regexp"
+	"sync"
 	"time"
 
 	"golang.org/x/sync/errgroup"
@@ -14,7 +15,10 @@ import (
 var errRegexp = regexp.MustCompile(`[ -~].*CSV[ -~].*`)
 
 func (forceApi *ForceApi) CheckJobStatus(op JobOperation, interval time.Duration) (JobOperation, error) {
-	var g errgroup.Group
+	var (
+		g  errgroup.Group
+		mu sync.Mutex // guards the totals and messages in op
+	)
 
 	if interval <= 0 {
 		interval = 2 * time.Second
@@ -44,9 +48,12 @@ func (forceApi *ForceApi) CheckJobStatus(op JobOperation, interval time.Duration
 
 				attempts = 0 // NOTE: `retryLimit` applies per (failed) request.
 
+				mu.Lock()
 				op.NumberRecordsFailed += status.NumberRecordsFailed
 				op.NumberRecordsProcessed += status.NumberRecordsProcessed
 				op.ResponseMessages = append(op.ResponseMessages, status.JobMessage)
+				mu.Unlock()
+
 				statePrefix := fmt.Sprintf("Status %s", status.State)
 
 				switch status.State {

@@ -356,4 +356,24 @@ func TestForceApi_checkJobStatus(t *testing.T) {
 			t.Fatalf("succeeding job: expected exactly %d calls, got %d (retry budget may have been starved by the other job ID)", wantSucceedingCalls, got)
 		}
 	})
+
+	// Run with -race: the jobs update the shared totals concurrently.
+	t.Run("concurrent job IDs add up in the shared totals", func(t *testing.T) {
+		const jobs = 50
+		fApi := newTestForceApi(roundTripperFunc(func(*http.Request) (*http.Response, error) {
+			return jsonResponse(`{"state":"JobComplete","numberRecordsProcessed":3,"numberRecordsFailed":1,"errorMessage":"msg"}`), nil
+		}))
+
+		op, err := fApi.CheckJobStatus(JobOperation{
+			JobIDs:           make([]string, jobs),
+			ProgressReporter: func(string) {},
+		}, testInterval)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if op.NumberRecordsProcessed != 3*jobs || op.NumberRecordsFailed != jobs || len(op.ResponseMessages) != jobs {
+			t.Errorf("got processed=%d failed=%d messages=%d, want %d, %d, %d",
+				op.NumberRecordsProcessed, op.NumberRecordsFailed, len(op.ResponseMessages), 3*jobs, jobs, jobs)
+		}
+	})
 }

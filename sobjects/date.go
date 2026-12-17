@@ -84,7 +84,7 @@ func (t *Time) UnmarshalJSON(data []byte) error {
 	if err != nil {
 		return err
 	}
-	*t = *tm
+	*t = Time(tm.Time()) // ParseTime returns nil for dates SFDC cannot store: treat them as empty.
 	return nil
 }
 

@@ -2,6 +2,7 @@ package force
 
 import (
 	"math/rand/v2"
+	"net/http"
 	"testing"
 
 	"github.com/pflege-de/go-force/v2/sobjects"
@@ -41,6 +42,22 @@ func TestDescribeSObject(t *testing.T) {
 	}
 
 	t.Logf("SObject Description for Account Retrieved: %+v", desc)
+}
+
+func TestDescribeSObject_allFieldsSkipsLocation(t *testing.T) {
+	fApi := newTestForceApi(roundTripperFunc(func(*http.Request) (*http.Response, error) {
+		return jsonResponse(`{"fields":[{"name":"Geo","type":"location"},{"name":"Id","type":"id"},{"name":"Geo2","type":"location"},{"name":"Name","type":"string"}]}`), nil
+	}))
+	fApi.apiSObjects = map[string]*SObjectMetaData{"Account": {}}
+	fApi.apiSObjectDescriptions = map[string]*SObjectDescription{}
+
+	desc, err := fApi.DescribeSObject(&sobjects.Account{})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if want := "Id, Name"; desc.AllFields != want {
+		t.Errorf("AllFields = %q, want %q", desc.AllFields, want)
+	}
 }
 
 func TestGetSObject(t *testing.T) {
