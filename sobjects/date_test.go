@@ -52,3 +52,15 @@ func TestPrecision(t *testing.T) {
 		t.Errorf("dates should differ by seconds but are equal! a: %s, b: %s", a, b)
 	}
 }
+
+func TestUnmarshalBeforeMinDate(t *testing.T) {
+	for _, in := range []string{`"1699-12-31"`, `"0001-01-01"`} {
+		got := *AsTime(time.Now()) // must be overwritten
+		if err := got.UnmarshalJSON([]byte(in)); err != nil {
+			t.Errorf("UnmarshalJSON(%s): %v", in, err)
+		}
+		if !got.Time().IsZero() {
+			t.Errorf("UnmarshalJSON(%s) = %v, want zero time", in, got)
+		}
+	}
+}
