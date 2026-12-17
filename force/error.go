@@ -21,6 +21,9 @@ type ApiError struct {
 	ErrorDescription string   `json:"error_description,omitempty" force:"error_description,omitempty"`
 }
 
+// Callers get single errors as elements of [ApiErrors], so *ApiError is the error form, not ApiError.
+var _ error = (*ApiError)(nil)
+
 func (e ApiErrors) Error() string {
 	return e.String()
 }
