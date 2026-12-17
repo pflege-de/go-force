@@ -6,6 +6,7 @@ package forcejson
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"net"
 	"reflect"
@@ -179,7 +180,7 @@ var blockingTests = []string{
 func TestBlocking(t *testing.T) {
 	for _, enc := range blockingTests {
 		r, w := net.Pipe()
-		go w.Write([]byte(enc))
+		go func() { _, _ = w.Write([]byte(enc)) }() // a failed write surfaces as a Decode error
 		var val any
 
 		// If Decode reads beyond what w.Write writes above,
@@ -187,8 +188,9 @@ func TestBlocking(t *testing.T) {
 		if err := NewDecoder(r).Decode(&val); err != nil {
 			t.Errorf("decoding %s: %v", enc, err)
 		}
-		r.Close()
-		w.Close()
+		if err := errors.Join(r.Close(), w.Close()); err != nil {
+			t.Errorf("closing pipe: %v", err)
+		}
 	}
 }
 

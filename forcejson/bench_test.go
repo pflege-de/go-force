@@ -41,7 +41,7 @@ func codeInit() {
 	if err != nil {
 		panic(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }() // read-only file: nothing to lose
 	gz, err := gzip.NewReader(f)
 	if err != nil {
 		panic(err)
